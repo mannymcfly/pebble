@@ -16,6 +16,11 @@
 
 <p align="center"><code>WINDOWS 10 · 11</code>&nbsp;&nbsp;<code>VERSION 0.1.0</code>&nbsp;&nbsp;<code>NO NETWORK</code>&nbsp;&nbsp;<code>TAURI 2</code></p>
 
+<p align="center">
+  <a href=".github/readme/showcase.mp4"><img src=".github/readme/showcase.gif" alt="A 20-second tour of Pebble: picking files up and putting them down in another folder, typing to find, tidying Downloads one file at a time, and copying files into an email." width="440"></a>
+  <br><sub>A 20-second tour. Select it to watch the full-quality video.</sub>
+</p>
+
 A keyboard-first file explorer for Windows that makes moving files feel physical. You pick things up, carry them around and put them down, with springy animations and undo for everything.
 
 Pebble is a personal project in early development (version 0.1.0). It works on real files, but treat it as experimental.
