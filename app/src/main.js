@@ -241,6 +241,7 @@ function goTo(f) { if (isDir(f)) nav(f.id, 'in'); else nav(f.parent, 'in', f.id)
 
 /* ---------- render & navigation ---------- */
 function render(dir) {
+  if (tri) return renderTri();
   const c = ensure(cwd), items = list(c);
   if (!items.some(n => n.id === fid)) fid = items[0]?.id ?? null;
   const keep = {}; if (!dir) $$('[data-keep]', view).forEach(e => keep[e.dataset.keep] = e.scrollTop);
@@ -407,6 +408,7 @@ function putDown() {
     const res = await call('move_items', { items: ok, dest });
     const moved = res.filter(r => r.to), failed = res.filter(r => r.error);
     const froms = moved.map(r => ensure(r.from).parent);
+    moved.forEach(r => learn(lastSeg(r.to), dest));
     moved.forEach(r => nodes.delete(r.from));
     carry = [...skip, ...failed.map(r => r.from)];
     await refresh([dest, ...froms], () => { if (moved[0]) fid = moved[0].to; });
@@ -511,12 +513,149 @@ function copyOut() {
   }).catch(e => toast(String(e), null, true));
 }
 
+/* ---------- triage: tidy a folder one file at a time ----------
+   Each loose file comes up as a big card. 1–5 (or ↑↓ + enter) sends it to a place,
+   space picks it up, del recycles it, → leaves it for later, ctrl Z undoes. */
+let tri = null;
+const LEARN_KEY = 'pebble-learn';
+function learned() { try { return JSON.parse(localStorage.getItem(LEARN_KEY) || '{}'); } catch (e) { return {}; } }
+/* remember where files of each extension get put, so suggestions get better with use */
+function learn(name, dest) {
+  const e = (/\.([^.]+)$/.exec(name) || [])[1]?.toLowerCase(); if (!e) return;
+  const L = learned(); L[e] = L[e] || {}; L[e][dest] = (L[e][dest] || 0) + 1;
+  try { localStorage.setItem(LEARN_KEY, JSON.stringify(L)); } catch (x) { }
+}
+const KPLACE = { img: 'pictures', audio: 'music', video: 'videos', doc: 'documents', sheet: 'documents' };
+function suggest(n, from) {
+  const L = learned()[ext(n)];
+  if (L) { const best = Object.entries(L).filter(([d]) => lc(d) !== lc(from)).sort((a, b) => b[1] - a[1])[0]; if (best) return best[0]; }
+  const k = kind(n);
+  if (k === 'app' && Date.now() - (n.mtime || 0) > 14 * DAY) return 'bin'; // an installer you already ran
+  const p = PLACES[KPLACE[k]]; return p && lc(p) !== lc(from) ? p : null;
+}
+async function triStart() {
+  const dir = cwd, c = N(dir);
+  if (!c || c.type === 'root') return toast('Open a folder first, then tidy it', null, true);
+  forget(dir); await load(dir);
+  const files = list(N(dir)).filter(n => n.type === 'file').sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
+  if (!files.length) return toast(`No loose files in ${title(c)} to tidy`);
+  const sug = new Map(files.map(n => [n.id, suggest(n, dir)]));
+  // the five places stay put for the whole session, so the number keys never move:
+  // the places these files most want first, then the usual ones
+  const want = {}; for (const s of sug.values()) if (s && s !== 'bin') want[s] = (want[s] || 0) + 1;
+  const slots = Object.keys(want).sort((a, b) => want[b] - want[a]);
+  for (const k of ['documents', 'pictures', 'music', 'videos', 'desktop']) { const p = PLACES[k]; if (p && lc(p) !== lc(dir) && !slots.some(s => lc(s) === lc(p))) slots.push(p); }
+  slots.length = Math.min(5, slots.length);
+  finding = false; q = '';
+  tri = { dir, total: files.length, queue: files.map(n => n.id), sug, slots, sel: null, hist: [], log: [] };
+  renderTri(true);
+}
+const triCur = () => tri?.queue.length ? N(tri.queue[0]) : null;
+function triAt() {
+  const n = triCur(); if (!n) return 0; if (tri.sel != null) return tri.sel;
+  const s = tri.sug.get(n.id); if (s === 'bin') return tri.slots.length;
+  const i = tri.slots.findIndex(p => lc(p) === lc(s || '')); return i < 0 ? 0 : i;
+}
+function renderTri(deal) {
+  const c = ensure(tri.dir), n = triCur(), left = tri.queue.length, pct = Math.round((tri.total - left) / tri.total * 100);
+  const head = `<div class="titlecard trihead"><div class="nmw"><span class="label">Tidy up, one at a time</span><h1>${esc(title(c))}</h1></div><div class="triprog"><span class="readout">${left ? `${pad(left)} LEFT OF ${pad(tri.total)}` : `ALL ${pad(tri.total)} SORTED`}</span><div class="tbar"><i style="width:${pct}%"></i></div></div></div>`;
+  let stage;
+  if (n) {
+    const at = triAt(), sug = tri.sug.get(n.id), max = tri.slots.length;
+    const behind = tri.queue.slice(1, 3).map(N).filter(Boolean).reverse();
+    stage = `<div class="tristage"><div class="tricard"><div class="trideck">${behind.map((b, i, a) => `<div class="cd triback" style="--c:var(--${colorOf(b)});--k:${a.length - i}"></div>`).join('')}${cardBig(n)}</div><p class="triname">${esc(n.name)}</p></div>
+      <div class="tridests"><span class="label">Send it to</span>${tri.slots.map((p, i) => { const d = ensure(p); return `<button class="row tdest${at === i ? ' on' : ''}" data-slot="${i}" style="--c:var(--${colorOf(d)})"><kbd>${i + 1}</kbd>${tile(d)}<span class="nmw"><span class="nm">${esc(d.name)}</span><span class="sub">${esc(chain(N(d.parent)).slice(-2).map(crumbName).join(' › '))}</span></span>${lc(sug || '') === lc(p) ? '<span class="tag sig">Suggested</span>' : '<span></span>'}</button>`; }).join('')}
+      <div class="triacts"><button class="tact" data-t="carry"><kbd>space</kbd>Pick up</button><button class="tact${at === max ? ' on' : ''}${sug === 'bin' ? ' sug' : ''}" data-t="bin"><kbd>del</kbd>Recycle Bin</button><button class="tact" data-t="later"><kbd>→</kbd>Later</button></div></div></div>`;
+  } else {
+    const cnt = w => tri.log.filter(r => r.kind === w).length;
+    stage = `<div class="tristage done"><div class="trisum"><span class="label">All done</span><p class="tribig">${esc(title(c))} is clear</p><p>${cnt('send')} sent to their places, ${cnt('bin')} in the Recycle Bin, ${cnt('carry')} in hand and ${cnt('later')} left for later. Ctrl Z still undoes.</p><button class="btn sig" data-t="exit">Back to ${esc(title(c))}</button></div>
+      <div class="trilog"><span class="label">Where everything went</span>${tri.log.map(r => `<div class="row">${tile(r.n)}<span class="nmw"><span class="nm">${esc(r.n.name)}</span></span><span></span><span class="meta">${esc(r.where)}</span></div>`).join('')}</div></div>`;
+  }
+  view.innerHTML = `<div class="col tri${deal ? ' deal' : ''}">${eyebrow(c)}<div class="titlerow">${head}</div>${stage}</div>`;
+  dock();
+}
+function triFly(card, target, mode) {
+  if (!card || calm) return;
+  const end = mode === 'bin' ? 'translate(-30px,260px) rotate(-16deg) scale(.4)' : mode === 'later' ? 'translate(-150px,20px) rotate(-10deg) scale(.8)' : null;
+  fly(card, target, { end, scale: .18, fade: 0, d: 420 }); card.style.visibility = 'hidden';
+}
+function triAct(what, slot) {
+  const n = triCur(); if (!n) return;
+  guarded(async () => {
+    const card = $('.tricard .cd.big', view), rec = { id: n.id, n: { ...n }, kind: what };
+    let msg;
+    if (what === 'send') {
+      const dest = tri.slots[slot]; if (!dest) return;
+      const r = (await call('move_items', { items: [n.id], dest }))[0];
+      if (!r?.to) {
+        toast(r?.error || 'Couldn’t move it', null, true);
+        if (/isn.t there/.test(r?.error || '')) { tri.queue.shift(); renderTri(true); }
+        return;
+      }
+      triFly(card, $(`.tdest[data-slot="${slot}"]`, view));
+      Object.assign(rec, { to: r.to, dest, where: ensure(dest).name });
+      nodes.delete(n.id); forget(dest); learn(n.name, dest);
+      msg = `Sent ${n.name} to ${rec.where}`;
+    } else if (what === 'bin') {
+      await call('trash_items', { paths: [n.id] });
+      triFly(card, null, 'bin'); nodes.delete(n.id); carry = carry.filter(x => x !== n.id);
+      rec.where = 'Recycle Bin'; msg = `${n.name} is in the Recycle Bin`;
+    } else if (what === 'later') {
+      triFly(card, null, 'later'); rec.where = 'Left for later'; msg = `${n.name} can wait`;
+    } else if (what === 'carry') {
+      triFly(card, $('#tray')); if (!carry.includes(n.id)) carry.push(n.id);
+      rec.where = 'In hand'; msg = `Picked up ${n.name}. Put it down anywhere after`;
+    }
+    tri.queue.shift(); tri.sel = null; tri.hist.push(rec); tri.log.push(rec);
+    await new Promise(r => setTimeout(r, dur(260)));
+    renderTri(true);
+    toast(msg, () => { hideToast(); triUndo(); });
+  });
+}
+function triUndo() {
+  const r = tri?.hist.pop(); if (!r) return toast('Nothing to undo');
+  guarded(async () => {
+    if (r.kind === 'send') { await call('move_back', { pairs: [[r.to, r.id]] }); nodes.delete(r.to); forget(r.dest); }
+    if (r.kind === 'bin') await call('restore_items', { paths: [r.id] });
+    if (r.kind === 'carry') carry = carry.filter(x => x !== r.id);
+    nodes.set(r.id, { ...r.n });
+    tri.log = tri.log.filter(x => x !== r); tri.queue.unshift(r.id); tri.sel = null;
+    renderTri(true); toast(`Put ${r.n.name} back`);
+  });
+}
+function triExit(to) {
+  const d = tri.dir; tri = null; forget(d);
+  nav(to || d, 'side');
+}
+function triKey(e) {
+  const k = e.key, ctl = e.ctrlKey || e.metaKey;
+  if (k === '?') { e.preventDefault(); openHelp(); return; }
+  if (ctl && lc(k) === 'z') { e.preventDefault(); triUndo(); return; }
+  if (k === 'Escape') { e.preventDefault(); triExit(); return; }
+  const n = triCur();
+  if (!n) { if (k === 'Enter') { e.preventDefault(); triExit(); } return; }
+  const max = tri.slots.length;
+  if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); tri.sel = (triAt() + (k === 'ArrowDown' ? 1 : max)) % (max + 1); renderTri(); return; }
+  if (k === 'Enter') { e.preventDefault(); if (e.repeat) return; const a = triAt(); a === max ? triAct('bin') : triAct('send', a); return; }
+  if (/^[1-9]$/.test(k) && +k <= max) { e.preventDefault(); triAct('send', +k - 1); return; }
+  if (k === ' ') { e.preventDefault(); triAct('carry'); return; }
+  if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); triAct('bin'); return; }
+  if (k === 'ArrowRight') { e.preventDefault(); triAct('later'); return; }
+  if (ctl && lc(k) === 'o') { e.preventDefault(); openItem(n); return; }
+  if (ctl && lc(k) === 'c') { e.preventDefault(); call('copy_files', { paths: [n.id] }).then(() => toast(`Copied ${n.name}. Paste it anywhere with ctrl V`)).catch(x => toast(String(x), null, true)); }
+}
+const tidyHere = () => { const p = placeOf(N(cwd) || {}); return p === 'downloads' || p === 'desktop' || /^screenshots$/i.test(N(cwd)?.name || ''); };
+
 /* ---------- dock ---------- */
 function dock() {
-  const k = finding ? [['↵', 'go there'], ['ctrl O', 'open file'], ['space', 'pick up']] : [['↑↓', 'choose'], ['→', 'open'], ['←', 'back'], ['type', 'to find'], ['space', 'pick up']];
-  k.push(['⇧ space', 'put down']); if (carry.length) k.push(['ctrl C', 'copy']); if (carry.length) k.push([finding ? 'esc esc' : 'esc', 'drop all']); k.push(['?', 'all keys']);
+  let k;
+  if (tri) k = triCur() ? [['↑↓', 'choose'], ['↵', 'send'], [`1–${tri.slots.length}`, 'send to'], ['space', 'pick up'], ['del', 'bin'], ['→', 'later'], ['ctrl O', 'open'], ['ctrl Z', 'undo'], ['esc', 'done']] : [['↵', 'back to folder'], ['ctrl Z', 'undo']];
+  else {
+    k = finding ? [['↵', 'go there'], ['ctrl O', 'open file'], ['space', 'pick up']] : [['↑↓', 'choose'], ['→', 'open'], ['←', 'back'], ['type', 'to find'], ['space', 'pick up']];
+    k.push(['⇧ space', 'put down']); if (carry.length) k.push(['ctrl C', 'copy']); if (carry.length) k.push([finding ? 'esc esc' : 'esc', 'drop all']); if (!finding && tidyHere()) k.push(['ctrl T', 'tidy up']); k.push(['?', 'all keys']);
+  }
   dockEl.innerHTML = `<div class="dockbar"><div class="keys">${k.map(([a, b]) => `<span><kbd>${a}</kbd>${b}</span>`).join('')}</div>
-    <div id="tray"><span class="label">Carrying</span><span class="readout">${pad(carry.length)}</span>${carry.length ? `${handHTML(carry)}<button class="btn sm quiet" id="drop" title="Drop everything (esc)">Drop all</button><button class="btn sm sig" id="put">Put down here</button>` : ''}</div></div>`;
+    <div id="tray"><span class="label">Carrying</span><span class="readout">${pad(carry.length)}</span>${carry.length && tri ? handHTML(carry) : ''}${carry.length && !tri ? `${handHTML(carry)}<button class="btn sm quiet" id="drop" title="Drop everything (esc)">Drop all</button><button class="btn sm sig" id="put">Put down here</button>` : ''}</div></div>`;
   document.documentElement.style.setProperty('--dockh', dockEl.offsetHeight + 'px');
 }
 
@@ -530,7 +669,7 @@ function openSlip(html) {
 function closeSlip() { if (!scrim) return; scrim.remove(); scrim = null; if (finding) $('#q')?.focus({ preventScroll: true }); }
 function openHelp() {
   const rows = [['↑ ↓', 'Choose'], ['→ or enter', 'Open a folder (enter on a file opens it in its usual app)'], ['← or ⌫', 'Step back out'], ['type', 'Find anything inside this folder'], ['esc', 'Close find, back to the trail'],
-    ['ctrl O', 'Open the chosen file in its usual app (works from find results too)'], ['ctrl Home', 'Back to the top: This PC'], ['ctrl C', 'Copy what you’re carrying (or the chosen file), then paste it into any app with ctrl V'], ['space', 'Pick up, or put back'], ['⇧ space', 'Put down everything you’re carrying here'], ['esc', 'Drop everything you’re carrying (it stays where it was)'], ['F2', 'Rename'], ['ctrl ⇧ N', 'New folder'], ['del', 'Move to Recycle Bin'], ['ctrl Z', 'Undo'], ['F5', 'Refresh'], ['?', 'This sheet']];
+    ['ctrl O', 'Open the chosen file in its usual app (works from find results too)'], ['ctrl Home', 'Back to the top: This PC'], ['ctrl T', 'Tidy this folder one file at a time (great for Downloads and Desktop)'], ['ctrl C', 'Copy what you’re carrying (or the chosen file), then paste it into any app with ctrl V'], ['space', 'Pick up, or put back'], ['⇧ space', 'Put down everything you’re carrying here'], ['esc', 'Drop everything you’re carrying (it stays where it was)'], ['F2', 'Rename'], ['ctrl ⇧ N', 'New folder'], ['del', 'Move to Recycle Bin'], ['ctrl Z', 'Undo'], ['F5', 'Refresh'], ['?', 'This sheet']];
   const s = openSlip(`<div class="label">All keys</div><div class="helpgrid">${rows.map(([k, t]) => `<kbd>${k}</kbd><span>${t}</span>`).join('')}</div><div class="acts"><button class="toggle" id="mot" aria-pressed="${!calm}"><span class="sw"></span>Motion</button><button class="toggle" id="gls" aria-pressed="${!document.documentElement.classList.contains('solid')}" style="margin-right:auto"><span class="sw"></span>Glass</button><button class="btn ink" data-x="done">Close</button></div>`);
   $('[data-x=done]', s).focus();
   s.addEventListener('click', e => {
@@ -552,7 +691,9 @@ function hideToast() { $('#toast').classList.remove('show'); }
 document.addEventListener('keydown', e => {
   if (e.target.id === 'ren') return;
   if (scrim) { if (e.key === 'Escape') { e.preventDefault(); closeSlip(); } return; }
+  if (tri) { triKey(e); return; }
   const k = e.key, ctl = e.ctrlKey || e.metaKey;
+  if (ctl && lc(k) === 't') { e.preventDefault(); triStart(); return; }
   if (k === '?') { e.preventDefault(); openHelp(); return; }
   if (k === 'F5' || (ctl && k.toLowerCase() === 'r')) { e.preventDefault(); refresh([cwd, N(cwd)?.parent]); return; }
   if (ctl && k.toLowerCase() === 'z') { e.preventDefault(); const f = undo.pop(); if (f) guarded(f); else toast('Nothing to undo'); return; }
@@ -583,6 +724,12 @@ view.addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.va
 
 /* ---------- mouse (works, never required) ---------- */
 view.addEventListener('click', e => {
+  if (tri) {
+    const g = e.target.closest('[data-go]'); if (g) return triExit(g.dataset.go);
+    const sl = e.target.closest('[data-slot]'); if (sl) return triAct('send', +sl.dataset.slot);
+    const t = e.target.closest('[data-t]'); if (t) return t.dataset.t === 'exit' ? triExit() : triAct(t.dataset.t);
+    return;
+  }
   if (e.target.closest('input')) return;
   const g = e.target.closest('[data-go]'); if (g) { const t = N(g.dataset.go); nav(t.id, within(N(cwd), t) ? 'out' : 'in'); return; }
   const r = e.target.closest('.row,.dk'); if (!r) return; const id = r.dataset.id;
@@ -591,6 +738,7 @@ view.addEventListener('click', e => {
   if (finding) { fi = fres.findIndex(x => x.n.id === id); findRefresh(); $('#q').focus(); } else choose(id);
 });
 view.addEventListener('dblclick', e => {
+  if (tri) return;
   const r = e.target.closest('.tc.cur .row'); if (!r) return; const n = N(r.dataset.id);
   if (finding) goTo(n); else if (isDir(n)) nav(n.id, 'in'); else openItem(n);
 });
@@ -601,7 +749,7 @@ $('#wMax').onclick = () => win?.toggleMaximize();
 $('#wClose').onclick = () => win ? win.close() : toast('Close the browser tab to leave');
 addEventListener('resize', () => document.documentElement.style.setProperty('--dockh', dockEl.offsetHeight + 'px'));
 /* coming back to the window: pick up changes made elsewhere */
-addEventListener('focus', () => { if (!finding && !busy && !$('#ren') && !scrim) refresh([cwd, N(cwd)?.parent]); });
+addEventListener('focus', () => { if (!tri && !finding && !busy && !$('#ren') && !scrim) refresh([cwd, N(cwd)?.parent]); });
 
 /* ---------- boot ---------- */
 function applyCalm() { document.documentElement.classList.toggle('calm', calm); }

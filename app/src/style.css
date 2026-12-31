@@ -212,3 +212,39 @@ h1{font:500 clamp(36px,5vw,56px)/.95 var(--sans);letter-spacing:-.035em;margin:0
 .enter .row:nth-child(n+18){animation:none}
 .handw{cursor:grab}.handw:active{cursor:grabbing}
 .launch{position:fixed;z-index:60;pointer-events:none;border:2px solid;border-radius:8px;box-sizing:border-box}
+
+/* triage: tidy a folder one file at a time */
+.trihead{align-items:flex-end;width:100%}
+.trihead .nmw{gap:4px}
+.triprog{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px;width:min(340px,40%);padding-bottom:6px}
+.tbar{width:100%;height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--ink);border-radius:inherit;transition:width .4s var(--spr)}
+.tristage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px 0 10px}
+.tricard{display:flex;align-items:center;gap:32px;padding:24px 32px;border-radius:24px;background:var(--glass-sunk);box-shadow:0 0 0 1px var(--rim);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost)}
+.trideck{position:relative;flex:none;width:260px;height:290px}
+.trideck .cd.big{position:absolute;inset:0;width:auto;height:auto;margin:0}
+.triback{position:absolute;inset:0;rotate:calc(var(--k) * 3.5deg);translate:calc(var(--k) * 14px) calc(var(--k) * 10px)}
+.triname{flex:1;min-width:0;margin:0;text-align:center;font:500 40px/44px var(--sans);letter-spacing:-.03em;overflow-wrap:anywhere}
+.tridests{display:flex;flex-direction:column;gap:4px;padding:16px 12px 12px;border-radius:24px;background:var(--glass);box-shadow:var(--shadow-float),0 0 0 1px var(--rim);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);overflow:auto}
+.tridests>.label{padding:0 10px 6px}
+.row.tdest{grid-template-columns:26px 28px minmax(0,1fr) auto;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.row.tdest:hover{background:var(--glass-hover)}
+.row.tdest.on{background:var(--select);color:var(--select-ink)}
+.row.tdest kbd{text-align:center;padding:1px 0}
+.tag.sig{background:var(--signal)}
+.triacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:10px}
+.tact{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--paper-raised);color:var(--ink);font:500 13px/18px var(--sans);cursor:pointer;transition:transform .14s var(--spr)}
+.tact:active{transform:scale(.95)}
+.tact.sug{background:var(--signal);color:var(--block-ink);border-color:transparent}
+.tact.on{background:var(--select);color:var(--select-ink);border-color:transparent}
+.tristage.done{grid-template-columns:340px minmax(0,1fr)}
+.trisum{display:flex;flex-direction:column;gap:12px;padding:28px;border-radius:24px;background:var(--pill);color:var(--pill-ink)}
+.trisum p{margin:0;color:var(--pill-muted);font-size:15px;line-height:22px}
+.trisum .tribig{color:var(--pill-ink);font:500 40px/44px var(--sans);letter-spacing:-.03em}
+.trisum .btn{margin-top:auto;align-self:flex-start}
+.trilog{padding:18px 14px;border-radius:24px;background:var(--glass);box-shadow:var(--shadow-float),0 0 0 1px var(--rim);overflow:auto}
+.trilog>.label{display:block;padding:0 12px 8px}
+.trilog .row{cursor:default}
+.tri.deal .cd.big{animation:dealbig .42s var(--spr) backwards}
+.tri.deal .triname{animation:rise .3s ease-out backwards}
+@media(max-width:900px){.tristage{grid-template-columns:minmax(0,1fr)}.tricard{flex-direction:column;gap:16px}.triname{font-size:28px;line-height:32px}.tristage.done{grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pebble triage: Downloads</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5f5a4f}a:hover{color:#161512}
+.tri button{font:inherit;color:inherit;cursor:pointer}
+.tri button:active{transform:scale(.97)}
+.tri :focus-visible{outline:2px solid #ff5a2a;outline-offset:2px}
+@keyframes dealA{from{transform:translateY(-28px) rotate(-7deg);opacity:0}}
+@keyframes dealB{from{transform:translateY(-28px) rotate(-7deg);opacity:0}}
+@keyframes goSend{to{transform:translate(430px,-30px) rotate(10deg) scale(.25);opacity:0}}
+@keyframes goBin{to{transform:translate(-40px,300px) rotate(-18deg) scale(.4);opacity:0}}
+@keyframes goLater{to{transform:translate(-150px,24px) rotate(-10deg) scale(.82);opacity:0}}
+@keyframes goCarry{to{transform:translate(60px,430px) rotate(6deg) scale(.12);opacity:0}}
+@keyframes toastIn{from{transform:translateY(18px);opacity:0}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.dealA{animation:dealA .42s cubic-bezier(.34,1.56,.64,1)}.dealB{animation:dealB .42s cubic-bezier(.34,1.56,.64,1)}
+.goSend{animation:goSend .34s cubic-bezier(.5,0,.75,0) forwards}.goBin{animation:goBin .34s cubic-bezier(.5,0,.75,0) forwards}
+.goLater{animation:goLater .3s ease-in forwards}.goCarry{animation:goCarry .34s cubic-bezier(.5,0,.75,0) forwards}
+.toastA,.toastB{animation:toastIn .32s cubic-bezier(.34,1.56,.64,1)}.popA,.popB{animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-reduced-motion: reduce){.tri *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="tri" tabindex="0" ref="{{setRoot}}" onKeyDown="{{onKey}}" aria-label="Pebble triage mode. Use Up and Down to choose a place and Enter to send there, or number keys 1 to 5 to send, Space to pick up, Delete to recycle, Right arrow for later, Ctrl Z to undo." style="width: 1200px; height: 820px; box-sizing: border-box; position: relative; overflow: hidden; background: #dde4dc; font-family: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif; color: #161512; outline: none">
+<div aria-hidden="true" style="position: absolute; left: -120px; top: 380px; width: 520px; height: 520px; border-radius: 50%; background: #f3df4b; opacity: .45; filter: blur(90px)"></div>
+<div aria-hidden="true" style="position: absolute; right: -80px; top: -120px; width: 560px; height: 480px; border-radius: 50%; background: #ab9dd2; opacity: .5; filter: blur(100px)"></div>
+<div aria-hidden="true" style="position: absolute; right: 220px; bottom: -200px; width: 420px; height: 380px; border-radius: 50%; background: #a9c9e9; opacity: .55; filter: blur(90px)"></div>
+
+<div style="position: absolute; inset: 0; padding: 22px 36px 0; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 8px; border-radius: 999px; background: rgba(251,249,244,.6); backdrop-filter: blur(28px) saturate(1.3); box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 24px 48px -24px rgba(22,21,18,.35)">
+<svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true"><ellipse cx="13" cy="22.5" rx="12" ry="5" fill="#161512"></ellipse><ellipse cx="12" cy="13.5" rx="8.5" ry="4.2" fill="#ab9dd2"></ellipse><ellipse cx="13.5" cy="5.6" rx="5.6" ry="3.4" fill="#f3df4b"></ellipse></svg>
+<b style="font-weight: 600; font-size: 16px">pebble</b>
+</div>
+<span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: rgba(251,249,244,.6); backdrop-filter: blur(28px); box-shadow: 0 0 0 1px rgba(255,255,255,.55)">Triage</span>
+<span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: rgba(251,249,244,.6); backdrop-filter: blur(28px); box-shadow: 0 0 0 1px rgba(255,255,255,.55)">C: › Users › Sam › Downloads</span>
+<span style="flex: 1"></span>
+<span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #5f5a4f">Sample files</span>
+</div>
+
+<div style="display: flex; align-items: flex-end; gap: 24px; padding: 18px 24px 18px 26px; border-radius: 24px; background: rgba(251,249,244,.6); backdrop-filter: blur(28px) saturate(1.3); box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 24px 48px -24px rgba(22,21,18,.35)">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #5f5a4f">Tidy up, one at a time</span>
+<h1 style="margin: 0; font-size: 64px; line-height: .95; font-weight: 500; letter-spacing: -.035em">Downloads</h1>
+</div>
+<span style="flex: 1"></span>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px; width: 360px">
+<span style="font: 500 13px/18px 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; letter-spacing: .04em; text-transform: uppercase">{{leftLabel}}</span>
+<div style="display: flex; gap: 5px; width: 100%">
+<sc-for list="{{pips}}" as="p" hint-placeholder-count="9">
+<span style="flex: 1; height: 10px; border-radius: 999px; background: {{p.bg}}"></span>
+</sc-for>
+</div>
+</div>
+</div>
+
+<sc-if value="{{working}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; flex: 1; min-height: 0; padding-bottom: 152px">
+<div style="position: relative; border-radius: 24px; background: rgba(233,228,214,.58); backdrop-filter: blur(28px); box-shadow: 0 0 0 1px rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; gap: 36px; padding: 24px 32px">
+<div style="position: relative; width: 300px; height: 330px; flex: none">
+<sc-for list="{{behind}}" as="b" hint-placeholder-count="2">
+<div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 20px; background: {{b.c}}; transform: {{b.t}}; box-shadow: 0 -1px 0 rgba(22,21,18,.06), 0 8px 18px -10px rgba(22,21,18,.35)"></div>
+</sc-for>
+<div class="{{cardClass}}" style="position: absolute; inset: 0; border-radius: 20px; background: {{cur.c}}; color: #161512; padding: 20px 22px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; rotate: -2deg; box-shadow: 0 -1px 0 rgba(22,21,18,.06), 0 18px 34px -14px rgba(22,21,18,.45)">
+<span style="align-self: flex-start; border: 1.5px solid #161512; border-radius: 999px; padding: 2px 12px; font: 500 13px/18px 'Instrument Sans', sans-serif; text-transform: uppercase">{{cur.kind}}</span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font: 500 68px/.92 'Instrument Sans', sans-serif; letter-spacing: -.04em; font-variant-numeric: tabular-nums">{{cur.size}}</span>
+<span style="font: 500 17px/22px 'Instrument Sans', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{cur.name}}</span>
+<div style="display: flex; justify-content: space-between; gap: 8px; font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; opacity: .75"><span>{{cur.age}}</span><span>{{cur.ext}}</span></div>
+</div>
+</div>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; align-self: stretch">
+<p style="margin: 0; max-width: 100%; text-align: center; font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -.03em; overflow-wrap: anywhere">{{cur.name}}</p>
+</div>
+</div>
+
+<div style="border-radius: 24px; background: rgba(251,249,244,.6); backdrop-filter: blur(28px) saturate(1.3); box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 24px 48px -24px rgba(22,21,18,.35); padding: 18px 14px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #5f5a4f; padding: 0 10px 6px">Send it to</span>
+<sc-for list="{{dests}}" as="d" hint-placeholder-count="5">
+<button onClick="{{d.go}}" aria-label="{{d.label}}" style="display: grid; grid-template-columns: 26px 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px; border: 0; border-radius: 12px; text-align: left; background: {{d.bg}}; color: {{d.ink}}">
+<kbd style="font: 500 11px/16px 'IBM Plex Mono', monospace; background: #fbf9f4; color: #161512; border: 1px solid #d6cfbc; border-bottom-width: 2px; border-radius: 6px; padding: 1px 0; text-align: center">{{d.key}}</kbd>
+<span aria-hidden="true" style="position: relative; width: 28px; height: 21px; margin-top: 5px; border-radius: 2px 7px 7px 7px; background: {{d.c}}"><span style="position: absolute; left: 0; top: -5px; width: 13px; height: 7px; border-radius: 3px 4px 0 0; background: {{d.c}}"></span></span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 20px; font-weight: 500">{{d.name}}</span><span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .04em; opacity: .7">{{d.path}}</span></span>
+<sc-if value="{{d.pick}}" hint-placeholder-val="{{ false }}"><span style="font: 600 10px/16px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; background: #ff5a2a; color: #161512; border-radius: 999px; padding: 1px 8px">Suggested</span></sc-if>
+</button>
+</sc-for>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 10px">
+<button onClick="{{carry}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 8px; border: 1px solid #d6cfbc; border-radius: 16px; background: #fbf9f4"><kbd style="font: 500 11px/16px 'IBM Plex Mono', monospace; border: 1px solid #d6cfbc; border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: #f2eee3">space</kbd><span style="font-size: 13px; line-height: 18px; font-weight: 500">Pick up</span></button>
+<button onClick="{{bin}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 8px; border: 1px solid #d6cfbc; border-radius: 16px; background: {{binBg}}; color: {{binInk}}"><kbd style="font: 500 11px/16px 'IBM Plex Mono', monospace; border: 1px solid #d6cfbc; border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: #f2eee3">del</kbd><span style="font-size: 13px; line-height: 18px; font-weight: 500">Recycle Bin</span></button>
+<button onClick="{{later}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 8px; border: 1px solid #d6cfbc; border-radius: 16px; background: #fbf9f4"><kbd style="font: 500 11px/16px 'IBM Plex Mono', monospace; border: 1px solid #d6cfbc; border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: #f2eee3">→</kbd><span style="font-size: 13px; line-height: 18px; font-weight: 500">Later</span></button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{finished}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; padding-bottom: 152px; display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px">
+<div style="border-radius: 24px; background: #161512; color: #f2eee3; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #a8a294">All done</span>
+<p style="margin: 0; font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -.03em">Downloads is clear</p>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #a8a294">{{doneLine}}</p>
+<span style="flex: 1"></span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button onClick="{{undo}}" style="min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(242,238,227,.2); background: transparent; color: #f2eee3">Undo last</button>
+<button onClick="{{restart}}" style="min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 0; background: #ff5a2a; color: #161512; font-weight: 500">Try it again</button>
+</div>
+</div>
+<div style="border-radius: 24px; background: rgba(251,249,244,.6); backdrop-filter: blur(28px) saturate(1.3); box-shadow: 0 0 0 1px rgba(255,255,255,.55); padding: 22px 24px; display: flex; flex-direction: column; gap: 4px; overflow: auto">
+<span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #5f5a4f; padding-bottom: 8px">Where everything went</span>
+<sc-for list="{{log}}" as="g" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 4px 8px; border-radius: 12px">
+<span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 6px; background: {{g.c}}; display: grid; place-items: center; font: 600 8.5px/1 'IBM Plex Mono', monospace; text-transform: uppercase; color: #161512">{{g.ext}}</span>
+<span style="font-size: 15px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{g.name}}</span>
+<span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: #5f5a4f">{{g.where}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div class="{{toastClass}}" role="status" style="position: absolute; left: 50%; bottom: 110px; translate: -50% 0; display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 20px; min-height: 44px; border-radius: 999px; background: #161512; color: #f2eee3; box-shadow: 0 0 0 1px rgba(242,238,227,.16), 0 24px 48px -24px rgba(22,21,18,.35); white-space: nowrap">
+<span style="font-size: 14px; line-height: 20px">{{toast}}</span>
+<button onClick="{{undo}}" style="min-height: 32px; padding: 4px 14px; border-radius: 999px; border: 0; background: #f3df4b; color: #161512; font-size: 13px; font-weight: 500">Undo</button>
+</div>
+</sc-if>
+
+<div style="position: absolute; left: 50%; bottom: 26px; translate: -50% 0; display: flex; align-items: center; gap: 22px; padding: 8px 10px 8px 24px; min-height: 60px; box-sizing: border-box; border-radius: 999px; background: #161512; color: #f2eee3; box-shadow: 0 0 0 1px rgba(242,238,227,.16), 0 24px 48px -24px rgba(22,21,18,.45); white-space: nowrap">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="5">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #a8a294"><kbd style="font: 500 11px/16px 'IBM Plex Mono', monospace; text-transform: uppercase; background: #2b2a25; color: #f2eee3; border: 1px solid rgba(242,238,227,.16); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px">{{k.k}}</kbd>{{k.t}}</span>
+</sc-for>
+<div class="{{handClass}}" style="display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px; background: #2b2a25">
+<span style="font: 500 11px/16px 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #a8a294">Carrying</span>
+<span style="font: 500 13px/18px 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; color: #f2eee3">{{handCount}}</span>
+<div style="display: flex">
+<sc-for list="{{hand}}" as="h" hint-placeholder-count="0">
+<span title="{{h.name}}" style="width: 22px; height: 30px; margin-left: -6px; border-radius: 5px; background: {{h.c}}; rotate: {{h.r}}; box-shadow: 0 1px 0 rgba(0,0,0,.3); display: grid; place-items: start center; padding-top: 4px; box-sizing: border-box; font: 600 6px/1 'IBM Plex Mono', monospace; text-transform: uppercase; color: #161512">{{h.ext}}</span>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":820}}'>
+const COL = { lilac: '#ab9dd2', sky: '#a9c9e9', tan: '#cdb07f', sage: '#b7cbb8', olive: '#a39530', stone: '#d3cec2', butter: '#f3df4b' };
+const DESTS = [
+  { id: 'docs', name: 'Documents', path: 'C: › Users › Sam', c: COL.lilac },
+  { id: 'pics', name: 'Pictures', path: 'C: › Users › Sam', c: COL.sky },
+  { id: 'music', name: 'Music', path: 'C: › Users › Sam', c: COL.tan },
+  { id: 'taxes', name: 'Taxes 2026', path: 'Documents', c: COL.sage },
+  { id: 'trips', name: 'Trips', path: 'Pictures', c: COL.olive }
+];
+const FILES = [
+  { id: 1, name: 'invoice-1043.pdf', ext: 'pdf', kind: 'Document', size: '90 KB', age: 'Downloaded 2 days ago', c: COL.stone, sug: 'taxes', hint: 'Taxes 2026, with your other invoices.', why: 'You put the last 6 invoices there.' },
+  { id: 2, name: 'IMG_5521.jpg', ext: 'jpg', kind: 'Image', size: '3.2 MB', age: 'Downloaded yesterday', c: COL.sky, sug: 'pics', hint: 'Pictures.', why: 'Photos from your phone usually go there.' },
+  { id: 3, name: 'setup-tool.exe', ext: 'exe', kind: 'Installer', size: '44 MB', age: 'Downloaded 3 weeks ago', c: COL.stone, sug: 'bin', hint: 'Probably the Recycle Bin.', why: 'It’s an installer you already ran. You can bring it back from the bin.' },
+  { id: 4, name: 'holiday-photos.zip', ext: 'zip', kind: 'Archive', size: '225 MB', age: 'Downloaded 5 days ago', c: COL.tan, sug: 'trips', hint: 'Trips, in Pictures.', why: 'The name says holiday, and Trips is where your travel photos live.' },
+  { id: 5, name: 'podcast-ep42.mp3', ext: 'mp3', kind: 'Audio', size: '60 MB', age: 'Downloaded 4 days ago', c: COL.butter, sug: 'music', hint: 'Music.', why: 'Every other episode went there.' },
+  { id: 6, name: 'boarding-pass.pdf', ext: 'pdf', kind: 'Document', size: '210 KB', age: 'Downloaded today', c: COL.stone, sug: 'trips', hint: 'Trips, next to the photos.', why: 'You might still need it, so keep it with the trip.' },
+  { id: 7, name: 'budget-2027.xlsx', ext: 'xlsx', kind: 'Sheet', size: '48 KB', age: 'Downloaded 6 days ago', c: COL.sage, sug: 'docs', hint: 'Documents.', why: 'Your other spreadsheets are there.' },
+  { id: 8, name: 'cat.gif', ext: 'gif', kind: 'Image', size: '1.9 MB', age: 'Downloaded 2 weeks ago', c: COL.sky, sug: 'pics', hint: 'Pictures.', why: 'Images go there. Or pick it up and carry it somewhere funnier.' },
+  { id: 9, name: 'w2-form-2026.pdf', ext: 'pdf', kind: 'Document', size: '120 KB', age: 'Downloaded 1 week ago', c: COL.stone, sug: 'taxes', hint: 'Taxes 2026.', why: 'Tax forms join the invoices.' }
+];
+const byId = id => FILES.find(f => f.id === id);
+const destName = id => id === 'bin' ? 'Recycle Bin' : (DESTS.find(d => d.id === id) || {}).name;
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { queue: FILES.map(f => f.id), done: [], hand: [], later: [], hist: [], leaving: null, flip: 0, toast: '', tflip: 0, sel: null }; }
+  componentDidMount() { setTimeout(() => this.root && this.root.focus({ preventScroll: true }), 50); }
+  calm() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  act(kind, dest) {
+    const s = this.state; if (s.leaving || !s.queue.length) return;
+    const id = s.queue[0], f = byId(id);
+    const anim = { send: 'goSend', bin: 'goBin', later: 'goLater', carry: 'goCarry' }[kind];
+    const msg = kind === 'send' ? `Sent ${f.name} to ${destName(dest)}` : kind === 'bin' ? `${f.name} is in the Recycle Bin` : kind === 'later' ? `${f.name} can wait` : `Picked up ${f.name}`;
+    this.setState({ leaving: anim });
+    setTimeout(() => {
+      const t = this.state, q = t.queue.slice(1), rec = { id, kind, dest };
+      this.setState({ queue: q, sel: null, leaving: null, flip: t.flip + 1, toast: msg, tflip: t.tflip + 1, hist: [...t.hist, rec],
+        done: kind === 'send' || kind === 'bin' ? [...t.done, rec] : t.done,
+        later: kind === 'later' ? [...t.later, id] : t.later,
+        hand: kind === 'carry' ? [...t.hand, id] : t.hand });
+      clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 3200);
+    }, this.calm() ? 0 : 330);
+  }
+  undo() {
+    const s = this.state, r = s.hist[s.hist.length - 1]; if (!r || s.leaving) return;
+    this.setState({ queue: [r.id, ...s.queue], sel: null, hist: s.hist.slice(0, -1), done: s.done.filter(d => d !== r), later: s.later.filter(i => i !== r.id), hand: s.hand.filter(i => i !== r.id), flip: s.flip + 1, toast: `Put ${byId(r.id).name} back`, tflip: s.tflip + 1 });
+    clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 2400);
+  }
+  renderVals() {
+    const s = this.state, cur = byId(s.queue[0]) || FILES[0], left = s.queue.length;
+    const sugAt = cur.sug === 'bin' ? 5 : DESTS.findIndex(d => d.id === cur.sug), at = s.sel ?? sugAt;
+    const go = i => i === 5 ? this.act('bin') : this.act('send', DESTS[i].id);
+    const handled = new Set([...s.done.map(d => d.id), ...s.later, ...s.hand]);
+    const onKey = e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return this.undo(); }
+      if (/^[1-5]$/.test(e.key)) { e.preventDefault(); return this.act('send', DESTS[+e.key - 1].id); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); return this.setState({ sel: (at + (e.key === 'ArrowDown' ? 1 : 5)) % 6 }); }
+      if (e.key === 'Enter') { e.preventDefault(); return go(at); }
+      if (e.key === ' ') { e.preventDefault(); return this.act('carry'); }
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return this.act('bin'); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); return this.act('later'); }
+    };
+    const log = [...s.done.map(d => ({ ...byId(d.id), where: d.kind === 'bin' ? 'Recycle Bin' : destName(d.dest) })),
+      ...s.hand.map(i => ({ ...byId(i), where: 'In hand' })), ...s.later.map(i => ({ ...byId(i), where: 'Left for later' }))];
+    const sent = s.done.filter(d => d.kind === 'send').length, binned = s.done.filter(d => d.kind === 'bin').length;
+    return {
+      setRoot: el => { this.root = el; }, onKey,
+      working: left > 0, finished: left === 0,
+      leftLabel: left ? `${String(left).padStart(2, '0')} left of ${FILES.length}` : `All ${FILES.length} sorted`,
+      pips: FILES.map(f => ({ bg: handled.has(f.id) ? '#161512' : 'rgba(22,21,18,.14)' })),
+      cur, cardClass: s.leaving || (s.flip % 2 ? 'dealA' : 'dealB'),
+      behind: s.queue.slice(1, 3).reverse().map((id, i, a) => ({ c: byId(id).c, t: a.length - i === 1 ? 'translate(16px, 10px) rotate(3deg)' : 'translate(30px, 20px) rotate(7deg)' })),
+      dests: DESTS.map((d, i) => { const pick = cur.sug === d.id, on = at === i; return { ...d, key: i + 1, pick, bg: on ? '#161512' : 'transparent', ink: on ? '#f2eee3' : '#161512', label: `Send to ${d.name} (key ${i + 1})`, go: () => this.act('send', d.id) }; }),
+      binBg: at === 5 ? '#161512' : cur.sug === 'bin' ? '#ff5a2a' : '#fbf9f4', binInk: at === 5 ? '#f2eee3' : '#161512',
+      carry: () => this.act('carry'), bin: () => this.act('bin'), later: () => this.act('later'), undo: () => this.undo(),
+      restart: () => this.setState({ queue: FILES.map(f => f.id), done: [], hand: [], later: [], hist: [], flip: s.flip + 1, toast: '' }),
+      toast: s.toast, toastClass: s.tflip % 2 ? 'toastA' : 'toastB',
+      doneLine: `${sent} sent to their places, ${binned} in the Recycle Bin, ${s.hand.length} in hand and ${s.later.length} left for later. Everything can still be undone.`,
+      log,
+      keys: [{ k: '↑↓', t: 'choose' }, { k: '↵', t: 'send' }, { k: '1–5', t: 'send to' }, { k: 'space', t: 'pick up' }, { k: 'del', t: 'bin' }, { k: '→', t: 'later' }, { k: 'ctrl Z', t: 'undo' }],
+      hand: s.hand.map((id, i, a) => ({ ...byId(id), r: `${(i - (a.length - 1) / 2) * 12}deg` })),
+      handCount: String(s.hand.length).padStart(2, '0'), handClass: s.hand.length % 2 ? 'popA' : 'popB'
+    };
+  }
+}
+</script>
+</body>
+</html>

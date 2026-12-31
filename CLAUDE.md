@@ -6,7 +6,7 @@ Tauri v2 (Rust backend) with a Vite vanilla-JS front end.
 ## Folders
 - `app/` – the real app. `src/main.js` (UI), `src/style.css`, `src/mock.js` (fake files used when not running inside Tauri), `src-tauri/src/lib.rs` (all real file operations + tests).
 - `app/reports/`, `app/research_notes/` – research on Windows file-management pain points.
-- `prototype/` – the first clickable prototype (fake data only).
+- `prototype/` – the first clickable prototype (fake data only); `prototype/triage/` is the triage mock-up canvas source.
 - `design-system/` – the "Pond" design system.
 
 ## Working on it
@@ -23,4 +23,4 @@ Tauri v2 (Rust backend) with a Vite vanilla-JS front end.
 - In JS `String.replace`, `$$` in the replacement becomes `$` – it has broken `$$(` calls before. Use the Edit tool.
 
 ## Keys today
-Arrows move, type to find, → / Enter open, Space pick up, Shift+Space put down, Esc drop all, Ctrl+C copy carried files, Ctrl+O open, Ctrl+Home This PC, F2 rename, Ctrl+Shift+N new folder, Del Recycle Bin, Ctrl+Z undo, F5 refresh, Ctrl+Alt+E (global) bring Pebble forward. Carried cards can be dragged into other apps (copies).
+Arrows move, type to find, → / Enter open, Space pick up, Shift+Space put down, Esc drop all, Ctrl+C copy carried files, Ctrl+O open, Ctrl+Home This PC, Ctrl+T tidy this folder (triage: one file at a time, suggestions learned from past moves in localStorage "pebble-learn"), F2 rename, Ctrl+Shift+N new folder, Del Recycle Bin, Ctrl+Z undo, F5 refresh, Ctrl+Alt+E (global) bring Pebble forward. Carried cards can be dragged into other apps (copies).
