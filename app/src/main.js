@@ -649,13 +649,22 @@ const tidyHere = () => { const p = placeOf(N(cwd) || {}); return p === 'download
 /* ---------- dock ---------- */
 function dock() {
   let k;
-  if (tri) k = triCur() ? [['↑↓', 'choose'], ['↵', 'send'], [`1–${tri.slots.length}`, 'send to'], ['space', 'pick up'], ['del', 'bin'], ['→', 'later'], ['ctrl O', 'open'], ['ctrl Z', 'undo'], ['esc', 'done']] : [['↵', 'back to folder'], ['ctrl Z', 'undo']];
+  if (tri) k = triCur() ? [['↑↓', 'choose'], ['↵', 'send'], [`1–${tri.slots.length}`, 'send to'], ['space', 'pick up', 1], ['del', 'bin', 1], ['→', 'later', 1], ['ctrl O', 'open'], ['ctrl Z', 'undo'], ['esc', 'done']] : [['↵', 'back to folder'], ['ctrl Z', 'undo']];
   else {
     k = finding ? [['↵', 'go there'], ['ctrl O', 'open file'], ['space', 'pick up']] : [['↑↓', 'choose'], ['→', 'open'], ['←', 'back'], ['type', 'to find'], ['space', 'pick up']];
     k.push(['⇧ space', 'put down']); if (carry.length) k.push(['ctrl C', 'copy']); if (carry.length) k.push([finding ? 'esc esc' : 'esc', 'drop all']); if (!finding && tidyHere()) k.push(['ctrl T', 'tidy up']); k.push(['?', 'all keys']);
   }
-  dockEl.innerHTML = `<div class="dockbar"><div class="keys">${k.map(([a, b]) => `<span><kbd>${a}</kbd>${b}</span>`).join('')}</div>
+  dockEl.innerHTML = `<div class="dockbar"><div class="keys">${k.map(([a, b, x]) => `<span${x ? ' class="onbtn"' : ''}><kbd>${a}</kbd>${b}</span>`).join('')}</div>
     <div id="tray"><span class="label">Carrying</span><span class="readout">${pad(carry.length)}</span>${carry.length && tri ? handHTML(carry) : ''}${carry.length && !tri ? `${handHTML(carry)}<button class="btn sm quiet" id="drop" title="Drop everything (esc)">Drop all</button><button class="btn sm sig" id="put">Put down here</button>` : ''}</div></div>`;
+  fitDock();
+}
+// the dock stays one line: in a small window the least needed key hints step aside (arrows first, then from the end; ? stays)
+function fitDock() {
+  const keys = dockEl.querySelector('.keys'); if (!keys) return;
+  const sp = [...keys.children]; sp.forEach(x => x.style.display = '');
+  const low = /^(choose|open|back|send)$/;
+  const order = [...sp.filter(x => low.test(x.lastChild.textContent)), ...sp.filter(x => !low.test(x.lastChild.textContent)).reverse()].filter(x => x.lastChild.textContent !== 'all keys');
+  for (const x of order) { if (keys.scrollWidth <= keys.clientWidth + 1) break; x.style.display = 'none'; }
   document.documentElement.style.setProperty('--dockh', dockEl.offsetHeight + 'px');
 }
 
@@ -747,7 +756,7 @@ $('#helpBtn').onclick = openHelp;
 $('#wMin').onclick = () => win?.minimize();
 $('#wMax').onclick = () => win?.toggleMaximize();
 $('#wClose').onclick = () => win ? win.close() : toast('Close the browser tab to leave');
-addEventListener('resize', () => document.documentElement.style.setProperty('--dockh', dockEl.offsetHeight + 'px'));
+addEventListener('resize', fitDock);
 /* coming back to the window: pick up changes made elsewhere */
 addEventListener('focus', () => { if (!tri && !finding && !busy && !$('#ren') && !scrim) refresh([cwd, N(cwd)?.parent]); });
 
