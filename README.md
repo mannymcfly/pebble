@@ -1,8 +1,35 @@
-# Pebble
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
+    <img src=".github/readme/banner-light.svg" alt="Pebble: the keyboard-first file explorer for Windows. Pick files up. Put them down anywhere." width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/mannymcfly/pebble/releases/latest">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/download-dark.svg">
+      <img src=".github/readme/download-light.svg" alt="Download for Windows" width="260">
+    </picture>
+  </a>
+</p>
+
+<p align="center"><code>WINDOWS 10 · 11</code>&nbsp;&nbsp;<code>VERSION 0.1.0</code>&nbsp;&nbsp;<code>NO NETWORK</code>&nbsp;&nbsp;<code>TAURI 2</code></p>
 
 A keyboard-first file explorer for Windows that makes moving files feel physical. You pick things up, carry them around and put them down, with springy animations and undo for everything.
 
 Pebble is a personal project in early development (version 0.1.0). It works on real files, but treat it as experimental.
+
+## Install
+
+1. Open the [latest release](https://github.com/mannymcfly/pebble/releases/latest) and download **`Pebble_0.1.0_x64-setup.exe`**.
+2. Run it. Pebble installs just for you, so it doesn't ask for admin rights.
+3. Windows may say **"Windows protected your PC"**, because Pebble isn't signed yet. Choose **More info**, then **Run anyway**.
+4. Open Pebble from the Start menu, or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> from anywhere.
+
+To remove it, go to **Settings › Apps › Installed apps**, find Pebble and choose **Uninstall**.
+
+> **Smart App Control.** If Windows blocks the installer with no Run anyway option, Smart App Control is on. It blocks unsigned apps, and Pebble can't be installed while it's on.
 
 ## What it does
 
@@ -18,28 +45,28 @@ Pebble is a personal project in early development (version 0.1.0). It works on r
 
 | Key | Does |
 | --- | --- |
-| ↑ ↓ | Choose |
-| → or Enter | Open a folder, or open a file in its usual app |
-| ← or Backspace | Step back out |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Choose |
+| <kbd>→</kbd> or <kbd>Enter</kbd> | Open a folder, or open a file in its usual app |
+| <kbd>←</kbd> or <kbd>Backspace</kbd> | Step back out |
 | Type anything | Find in this folder |
-| Space | Pick up, or put back |
-| Shift+Space | Put down everything you're carrying here |
-| Esc | Drop everything you're carrying (nothing moves) |
-| Ctrl+C | Copy carried files (or the chosen one) to paste in any app |
-| Ctrl+O | Open the chosen file |
-| Ctrl+T | Tidy this folder one file at a time |
-| Ctrl+Home | Back to This PC |
-| F2 | Rename |
-| Ctrl+Shift+N | New folder |
-| Delete | Move to the Recycle Bin |
-| Ctrl+Z | Undo |
-| F5 | Refresh |
-| Ctrl+Alt+E | Bring Pebble to the front from anywhere |
-| ? | Show all keys |
+| <kbd>Space</kbd> | Pick up, or put back |
+| <kbd>Shift</kbd>+<kbd>Space</kbd> | Put down everything you're carrying here |
+| <kbd>Esc</kbd> | Drop everything you're carrying (nothing moves) |
+| <kbd>Ctrl</kbd>+<kbd>C</kbd> | Copy carried files (or the chosen one) to paste in any app |
+| <kbd>Ctrl</kbd>+<kbd>O</kbd> | Open the chosen file |
+| <kbd>Ctrl</kbd>+<kbd>T</kbd> | Tidy this folder one file at a time |
+| <kbd>Ctrl</kbd>+<kbd>Home</kbd> | Back to This PC |
+| <kbd>F2</kbd> | Rename |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> | New folder |
+| <kbd>Delete</kbd> | Move to the Recycle Bin |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Undo |
+| <kbd>F5</kbd> | Refresh |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> | Bring Pebble to the front from anywhere |
+| <kbd>?</kbd> | Show all keys |
 
 In triage: 1–5 or ↑↓ and Enter send the file to a place, Space picks it up, Delete recycles it, → leaves it for later, Ctrl+Z undoes and Esc finishes.
 
-## Build it
+## Build it yourself
 
 You need Windows 10 or 11, [Node.js](https://nodejs.org) 20+, [Rust](https://rustup.rs) (stable, MSVC) and the Visual Studio C++ build tools that [Tauri](https://v2.tauri.app/start/prerequisites/) requires.
 
@@ -74,4 +101,4 @@ Pebble makes no network requests and collects nothing. What it learns for triage
 
 ## Built with
 
-[Tauri 2](https://v2.tauri.app), [Vite](https://vite.dev), and the Rust crates `trash`, `dirs`, `sysinfo`, `drag` and `clipboard-win`. Type is [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono).
+[Tauri 2](https://v2.tauri.app), [Vite](https://vite.dev), and the Rust crates `trash`, `dirs`, `sysinfo`, `drag` and `clipboard-win`. The look comes from Pond, Pebble's own design system in [`design-system/`](design-system/project/README.md). Type is [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono).
