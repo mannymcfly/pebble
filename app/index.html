@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pebble</title>
+</head>
+<body>
+<header class="top" data-tauri-drag-region>
+  <div class="brand" data-tauri-drag-region title="Drag to move the window">
+    <svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true" data-tauri-drag-region><ellipse cx="13" cy="22.5" rx="12" ry="5" fill="var(--ink)"/><ellipse cx="12" cy="13.5" rx="8.5" ry="4.2" fill="var(--lilac)"/><ellipse cx="13.5" cy="5.6" rx="5.6" ry="3.4" fill="var(--butter)"/></svg>
+    <b style="font-weight:600" data-tauri-drag-region>pebble</b>
+  </div>
+  <button class="btn round" id="helpBtn" title="All keys" aria-label="All keys">?</button>
+  <div class="wc">
+    <button class="btn wcb" id="wMin" title="Minimise" aria-label="Minimise">–</button>
+    <button class="btn wcb" id="wMax" title="Maximise" aria-label="Maximise">▢</button>
+    <button class="btn wcb x" id="wClose" title="Close" aria-label="Close">✕</button>
+  </div>
+</header>
+<main id="view"></main>
+<footer class="dock" id="dock"></footer>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button class="btn sm butter" id="tundo"></button></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

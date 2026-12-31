@@ -1,0 +1,15 @@
+# build output and installs (see app/.gitignore for the app itself)
+node_modules/
+target/
+dist/
+
+# local-only
+.env
+.env.*
+*.log
+.claude/settings.local.json
+
+# OS clutter
+Thumbs.db
+Desktop.ini
+.DS_Store

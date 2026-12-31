@@ -1,0 +1,60 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pebble</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background-color:var(--paper); background-image:none; color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .slab { fill:var(--pill); }
+  .dot { fill:var(--pill-muted); }
+  .sig { fill:var(--signal); }
+  .sage { fill:var(--sage); } .lilac { fill:var(--lilac); } .butter { fill:var(--butter); } .tan { fill:var(--tan); } .sky { fill:var(--sky); }
+  .card { rx:var(--radius-card); }
+  .slabr { rx:var(--radius-panel); }
+  .words { position:absolute; left:32px; bottom:32px; max-width:440px; }
+  .name { margin:0; font-size:112px; line-height:.92; font-weight:500; letter-spacing:-.04em; color:var(--ink); }
+  .tagline { margin:8px 0 0 4px; font-size:14px; line-height:20px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      pill (ink) slab 160×248 bled off the top · deck cards sage, lilac, butter, sky, tan 256×120 each, stacked at a space-6+space-4 (40px) step, the last bleeding off the bottom · one signal disc r=16 (the one thing to press) — ≈38% of 960×288
+  arrangement one tall ink slab with a stacked deck beside it that bleeds off the right edge, like the budget pin's expense cards and the app's peek column
+  pattern     dot grid, from "paper first … grid lines at a 24px pitch (space-6)": pill-muted dots at a space-6 pitch cut into the ink slab, 5 × 9 = 45 units
+  scales      slab and cards rx radius-panel / radius-card; card step 40px (space-6 + space-4); dot pitch space-6; gutters space-6
+-->
+<rect class="slab slabr" x="24" y="-24" width="160" height="248" rx="24"/>
+<g>
+  <circle class="dot" cx="56" cy="16" r="2"/><circle class="dot" cx="80" cy="16" r="2"/><circle class="dot" cx="104" cy="16" r="2"/><circle class="dot" cx="128" cy="16" r="2"/><circle class="dot" cx="152" cy="16" r="2"/>
+  <circle class="dot" cx="56" cy="40" r="2"/><circle class="dot" cx="80" cy="40" r="2"/><circle class="dot" cx="104" cy="40" r="2"/><circle class="dot" cx="128" cy="40" r="2"/><circle class="dot" cx="152" cy="40" r="2"/>
+  <circle class="dot" cx="56" cy="64" r="2"/><circle class="dot" cx="80" cy="64" r="2"/><circle class="dot" cx="104" cy="64" r="2"/><circle class="dot" cx="128" cy="64" r="2"/><circle class="dot" cx="152" cy="64" r="2"/>
+  <circle class="dot" cx="56" cy="88" r="2"/><circle class="dot" cx="80" cy="88" r="2"/><circle class="dot" cx="104" cy="88" r="2"/><circle class="dot" cx="128" cy="88" r="2"/><circle class="dot" cx="152" cy="88" r="2"/>
+  <circle class="dot" cx="56" cy="112" r="2"/><circle class="dot" cx="80" cy="112" r="2"/><circle class="dot" cx="104" cy="112" r="2"/><circle class="dot" cx="128" cy="112" r="2"/><circle class="dot" cx="152" cy="112" r="2"/>
+  <circle class="dot" cx="56" cy="136" r="2"/><circle class="dot" cx="80" cy="136" r="2"/><circle class="dot" cx="104" cy="136" r="2"/><circle class="dot" cx="128" cy="136" r="2"/><circle class="dot" cx="152" cy="136" r="2"/>
+  <circle class="dot" cx="56" cy="160" r="2"/><circle class="dot" cx="80" cy="160" r="2"/><circle class="dot" cx="104" cy="160" r="2"/><circle class="dot" cx="128" cy="160" r="2"/><circle class="dot" cx="152" cy="160" r="2"/>
+  <circle class="dot" cx="56" cy="184" r="2"/><circle class="dot" cx="80" cy="184" r="2"/><circle class="dot" cx="104" cy="184" r="2"/><circle class="dot" cx="128" cy="184" r="2"/>
+  <circle class="dot" cx="56" cy="208" r="2"/><circle class="dot" cx="80" cy="208" r="2"/><circle class="dot" cx="104" cy="208" r="2"/>
+</g>
+<circle class="sig" cx="152" cy="196" r="16"/>
+<rect class="sage card" x="208" y="24" width="256" height="120" rx="20"/>
+<rect class="lilac card" x="208" y="64" width="256" height="120" rx="20"/>
+<rect class="butter card" x="208" y="104" width="256" height="120" rx="20"/>
+<rect class="sky card" x="208" y="144" width="256" height="120" rx="20"/>
+<rect class="tan card" x="208" y="184" width="256" height="120" rx="20"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Pebble</h1>
+<p class="tagline">Warm paper, colour blocks, and a pond you can ask.</p>
+</div>
+</div>
+</body>
+</html>
